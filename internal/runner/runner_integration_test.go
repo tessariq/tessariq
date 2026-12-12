@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/tessariq/tessariq/internal/run"
 	"github.com/tessariq/tessariq/internal/testutil"
@@ -641,10 +642,13 @@ func TestRunnerIntegration_TmuxSessionShowsRunLogOutput(t *testing.T) {
 
 	require.NoError(t, r.Run(ctx))
 
-	cmd := exec.CommandContext(ctx, "tmux", "capture-pane", "-p", "-t", sessionName)
-	out, err := cmd.CombinedOutput()
-	require.NoError(t, err, "capture tmux pane: %s", out)
-	require.Contains(t, string(out), "session-output")
+	// The detached tail can render the log after the agent has exited.
+	require.EventuallyWithT(t, func(c *assert.CollectT) {
+		cmd := exec.CommandContext(ctx, "tmux", "capture-pane", "-p", "-t", sessionName)
+		out, err := cmd.CombinedOutput()
+		require.NoError(c, err, "capture tmux pane: %s", out)
+		require.Contains(c, string(out), "session-output")
+	}, 3*time.Second, 25*time.Millisecond)
 }
 
 func TestRunnerIntegration_SessionReadySignaled(t *testing.T) {
