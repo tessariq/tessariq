@@ -142,6 +142,37 @@ The host-side runner owns and writes evidence. The agent can write only inside
 the worktree mounted at `/work`; the evidence mount at `/evidence`, auth state,
 and optional agent configuration are read-only from the container.
 
+## OpenTelemetry traces
+
+To trace `run` and `promote`, set the full OTLP/HTTP protobuf traces URL on the
+host, including the collector's path. For example, with a local collector:
+
+```sh
+unset OTEL_EXPORTER_OTLP_HEADERS OTEL_EXPORTER_OTLP_TRACES_HEADERS
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4318/v1/traces
+tessariq run tasks/fix-login.md
+```
+
+Unset that variable to stop export. `OTEL_SDK_DISABLED=true` or
+`OTEL_TRACES_EXPORTER=none` also disables it. The general OTLP endpoint alone
+does not enable tracing. The exporter inherits OTLP headers, which can include
+credentials. Clear them before switching collectors. Use HTTPS for remote
+collectors. The client uses the system trust store. Setting generic or trace-specific
+OTLP CA, client certificate or client key variables disables tracing with a warning.
+The host sends traces outside the agent's network policy, even with `--egress none`.
+
+Each sampled command handler emits one `tessariq.run` or `tessariq.promote`
+span with duration and `tessariq.state`. This is the command outcome, not an
+acceptance decision. `tessariq.run.id` links the span to local evidence after
+run allocation or successful promotion. Lowering the SDK's default attribute
+limits can truncate or drop these fields. Tessariq omits arguments, task text,
+paths, patches, logs and error messages. Keep secrets out of operator-supplied
+`OTEL_RESOURCE_ATTRIBUTES`, which the SDK also exports.
+
+Export uses a one-second HTTP timeout with no retries or redirects. A missing
+collector can produce a warning on stderr but does not change the command's
+exit status, stdout, evidence or eligibility for promotion.
+
 ## Isolation and cleanup
 
 Each run gets a deterministic container and a detached worktree under

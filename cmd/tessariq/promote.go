@@ -41,6 +41,7 @@ func newPromoteCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			recordRunID(cmd.Context(), result.RunID)
 
 			printPromoteOutput(cmd.OutOrStdout(), promoteOutput{
 				Branch: result.Branch,

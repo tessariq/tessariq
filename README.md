@@ -186,6 +186,9 @@ plain JSON, YAML, Markdown, and text with no database or proprietary format.
 See [Evidence left by a run](docs/commands.md#evidence-left-by-a-run) for the
 artifact inventory and ownership model.
 
+`run` and `promote` can also send [OpenTelemetry traces](docs/commands.md#opentelemetry-traces)
+to your collector. Tracing is off by default. Local evidence remains authoritative.
+
 ## Safety and Portability
 
 - Dirty-repo guard: Tessariq refuses to start a run if the repository has staged, unstaged, or untracked non-ignored changes.

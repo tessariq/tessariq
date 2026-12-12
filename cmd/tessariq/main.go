@@ -7,15 +7,22 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/go-logr/logr"
 	"github.com/spf13/cobra"
 	"github.com/tessariq/tessariq/internal/runner"
 	"github.com/tessariq/tessariq/internal/version"
+	"go.opentelemetry.io/otel"
 )
 
 func main() {
 	ctx, stop := newSignalContext()
 	defer stop()
 
+	// The SDK logs malformed headers separately from collector errors.
+	otel.SetLogger(logr.Discard())
+	otel.SetErrorHandler(otel.ErrorHandlerFunc(func(error) {
+		fmt.Fprintln(os.Stderr, "warning: OpenTelemetry error; trace may be missing")
+	}))
 	cmd := newRootCmd()
 	if err := cmd.ExecuteContext(ctx); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -55,9 +62,9 @@ func newRootCmd() *cobra.Command {
 
 	cmd.AddCommand(newInitCmd())
 	cmd.AddCommand(newVersionCmd())
-	cmd.AddCommand(newRunCmd())
+	cmd.AddCommand(tracedCommand(newRunCmd()))
 	cmd.AddCommand(newAttachCmd())
-	cmd.AddCommand(newPromoteCmd())
+	cmd.AddCommand(tracedCommand(newPromoteCmd()))
 
 	return cmd
 }

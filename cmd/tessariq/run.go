@@ -155,6 +155,7 @@ func newRunCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			recordRunID(cmd.Context(), runID)
 
 			// Print failure details for any post-bootstrap error so users
 			// can locate evidence artifacts for debugging.

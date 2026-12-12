@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `run` and `promote` can send OpenTelemetry traces to a collector when you set
+  `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` on the host.
+
 ### Security
 
 - `promote` now rejects inconsistent task path, title, base commit, or run
