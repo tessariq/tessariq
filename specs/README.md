@@ -4,9 +4,9 @@ This folder contains the versioned product specs for Tessariq.
 
 ## Reading order
 
-1. Read `tessariq-v0.1.0.md` for the first shippable release.
-2. Read `tessariq-v0.2.0.md` for the next release that expands the workspace model.
-3. Read `tessariq-v0.3.0.md` for the draft release that adds safe custom runtime baking.
+1. Read [v0.1.0](tessariq-v0.1.0.md) for the active implementation contract.
+2. Read the [factory pilot](factory-pilot.md) and [delivery plan](../docs/workflow/factory-pilot-plan.md) for the approved next experiment. The pilot has not replaced the active spec.
+3. Consult the [future designs](#future-designs) before revisiting workspace modes, resume, custom runtimes or operator tools.
 
 ## Why the specs are versioned
 
@@ -31,45 +31,27 @@ Primary scope:
 - first-party agents: `claude-code`, `opencode`
 - one official minimal reference runtime image
 
+## Future designs
+
+The version numbers below identify the original drafts. They do not reserve release slots. Keep both full designs, including their failure cases, acceptance scenarios and implementation notes, accessible in this checkout when the versioned specs change.
+
 ### v0.2.0
 
-Reasoning:
-- The product already knows it needs the other workspace modes.
-- The next step is to broaden capability without weakening the core v0.1.0 invariants.
-- Resume becomes part of the workspace story, not a disconnected convenience feature.
+The [workspace draft](tessariq-v0.2.0.md) separates three needs. Reconsider them independently after the pilot:
 
-Primary scope:
-- `copy+patch`
-- `repo-rw`
-- same-mode `resume` within each workspace mode
-- per-workspace promote and evidence semantics
-- inherited agent/runtime/auth model from v0.1.0
+- If callers cannot use worktrees, revisit [`copy+patch`](tessariq-v0.2.0.md#workspace-guarantees). Preserve a stable base, deterministic cumulative patches and single-commit promotion. A patch handoff alone does not require a new workspace mode.
+- If operators need to work in a dirty checkout, revisit [`repo-rw` promotion](tessariq-v0.2.0.md#promote-rules-by-workspace). Require explicit unsafe opt-in, preserve pre-existing edits and refuse promotion after `HEAD` moves. Keep this outside the unattended pilot.
+- If restarting lost work is costly, revisit [same-mode resume](tessariq-v0.2.0.md#resume-rules) and [lineage evidence](tessariq-v0.2.0.md#evidence-additions). Retain untracked non-ignored files and refuse live, mismatched or unreconstructable parents.
 
 ### v0.3.0
 
-Reasoning:
-- After the minimal reference runtime proves useful, the next product step is to make safe custom runtime creation easier without turning Tessariq into a third-party agent version manager.
-- Tessariq should provide safe runtime-building primitives and provenance, not mirror upstream agent release lifecycles.
-
-Primary scope:
-- safe custom runtime baking from an embedded Tessariq Dockerfile
-- stronger runtime provenance in `runtime.json`
-- runtime validation and documentation for custom image flows
+The [custom runtime draft](tessariq-v0.3.0.md) is useful even if no additional workspace mode ships. Revisit `runtime bake` when teams repeatedly build derived images by hand. Keep the embedded safe baseline, user-chosen tools, non-root execution, read-only auth, [provenance](tessariq-v0.3.0.md#runtime-provenance) and [agent validation](tessariq-v0.3.0.md#runtime-validation). The original inheritance section describes the earlier roadmap, not a prerequisite for baking.
 
 ### Later versions
 
-Reasoning:
-- Operator and admin commands are useful, but they are not the next validation target.
-- Devcontainer-derived runtimes are promising, but they should land only after the basic custom-runtime flow is proven.
-
-Planned later scope:
-- devcontainer-derived runtime support
-- `inspect`
-- `logs`
-- `list`
-- `stop`
-- `clean`
-- `doctor`
+- After baking proves useful, consider [devcontainer-derived runtimes](tessariq-v0.3.0.md#deferred-devcontainer-support). Treat configuration as build input and retain Tessariq's safety policy.
+- Use recurring operator problems to prioritize `inspect`, `logs`, `list`, `stop`, `clean` and `doctor`. Keep cleanup distinct from the decision to discard recoverable work.
+- The [pilot's deferred scope](factory-pilot.md#release-and-deferred-scope) also retains custom agent commands, independent checks, portable bundles, additional backends and attestation. Evaluation belongs in a separate project.
 
 ## Authoring conventions
 

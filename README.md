@@ -204,15 +204,14 @@ Tessariq is an in-progress open-source project with the current implementation c
 
 - `v0.1.0` proves the detached local workflow: `run -> attach if needed -> promote`
 - `v0.1.0` ships the `worktree` workspace model, evidence artifacts, runtime-image model, and proxy-based egress control
-- `v0.2.0` expands workspace breadth with `copy+patch`, `repo-rw`, and same-mode `resume`
-- later versions are expected to add operator-oriented commands such as `inspect`, `logs`, `list`, `stop`, `clean`, and `doctor`
+
+The next planned experiment is the [factory pilot](specs/factory-pilot.md): can a caller recover an agent's exact changes after a failed run and workspace cleanup? The [implementation backlog](planning/README.md#factory-pilot-backlog) is separate from the active release. The [future designs](specs/README.md#future-designs) retain workspace modes, resume, runtime baking and operator commands without assigning them a release date.
 
 ## Read Next
 
 - [`docs/commands.md`](docs/commands.md)
 - [`docs/runtime-images.md`](docs/runtime-images.md)
 - [`specs/tessariq-v0.1.0.md`](specs/tessariq-v0.1.0.md)
-- [`specs/tessariq-v0.2.0.md`](specs/tessariq-v0.2.0.md)
 - [`specs/README.md`](specs/README.md)
 - [`CHANGELOG.md`](CHANGELOG.md)
 

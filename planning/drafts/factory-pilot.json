@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "target": "tasks",
+  "source": "docs/workflow/factory-pilot-plan.md",
+  "tasks": [
+    {
+      "key": "f01",
+      "title": "Freeze a Git and Docker baseline for failed agent recovery",
+      "spec_ref": "specs/v0.2.0.md#comparative-trial",
+      "priority": "high",
+      "dependencies": [],
+      "body": "## Description\n\nF01. Spend at most one day on a minimal wrapper in a disposable fixture. Freeze the base SHA, task digest, scripted agent, image, budget, policy and scoring sheet before running Tessariq. Use internal/testutil/containers for test collaborators.\n\n## Acceptance\n\n- Record success, no change, nonzero exit with new and binary files, and a lost runner. Save expected tree IDs independently of the wrapper.\n- Remove the source workspace. Record whether the patch replays, which phase failed, unresolved outcomes, operator actions, diagnosis time, wall time and maintenance size.\n- List missing controls. Never try a weaker profile on untrusted work. Keep the fixture and scores available for F06 and F15."
+    },
+    {
+      "key": "f02",
+      "title": "Reserve one owner per factory attempt and define the v1 receipt",
+      "spec_ref": "specs/v0.2.0.md#receipt-and-handoff",
+      "priority": "high",
+      "dependencies": ["f01", "T-102", "T-122-evidence-integrity-anchor-decision"],
+      "body": "## Description\n\nF02. In internal/run and the evidence helpers, define the refusal and allocated receipt types for F04–F06. Reserve the caller UUID atomically per repository before provisioning. Keep the attempt mapping distinct from the final receipt.\n\n## Acceptance\n\n- Round-trip both fixtures in memory, including explicit reasons for missing phases and no raw secrets. Reject unsupported, truncated and contradictory documents.\n- In integration tests race two writers for one UUID. Exactly one wins and the losing writer cannot change the mapping. Verify owner-only access.\n- Show that a lost process or missing receipt means unknown, never automatic retry. Legacy evidence still decodes."
+    },
+    {
+      "key": "f03",
+      "title": "Reconstruct the exact candidate tree from a binary patch",
+      "spec_ref": "specs/v0.2.0.md#receipt-and-handoff",
+      "priority": "high",
+      "dependencies": ["f02"],
+      "body": "## Description\n\nF03. Extend internal/git/diff.go and internal/runner/diff.go to capture a stopped workload's base SHA, patch, digest, diffstat and resulting tree before checks. Replay against the recorded base in an isolated checkout.\n\n## Acceptance\n\n- Use a Git integration fixture with additions, deletions, non-ignored new files, binary edits and executable mode changes. Remove the workspace and compare replay to an independently recorded tree. Distinguish no change from capture failure.\n- Reject altered bytes, a different base, missing objects and unsupported changes. Verify no candidate hook or filter ran on the host."
+    },
+    {
+      "key": "f04",
+      "title": "Finalize partial runs without losing phase failures",
+      "spec_ref": "specs/v0.2.0.md#guarded-execution",
+      "priority": "high",
+      "dependencies": ["f03", "T-104", "T-101"],
+      "body": "## Description\n\nF04. In internal/runner and run orchestration, separate termination, candidate capture and cleanup. Finish factory cleanup attempts before atomically writing the receipt. Give finalization its own finite deadline after cancellation.\n\n## Acceptance\n\n- Inject launch failure, timeout, interruption, failed capture, proxy teardown and credential disposal faults. Preserve the original failure and every outstanding resource locator. Record intentional retention separately.\n- Capture partial work only after writers stop. An uncertain stop never yields a stable candidate. Bound finalization and surface a failed write without claiming success.\n- Compare legacy status and cleanup with existing runner fixtures."
+    },
+    {
+      "key": "f05",
+      "title": "Return one durable receipt from an opt-in factory run",
+      "spec_ref": "specs/v0.2.0.md#receipt-and-handoff",
+      "priority": "high",
+      "dependencies": ["f04"],
+      "body": "## Description\n\nF05. Wire run --factory --attempt <uuid> <task.md> in cmd/tessariq/run.go to F02–F04. Mark factory manifests, project aggregate state into legacy status and keep diagnostics on stderr. Use controlled fixtures only.\n\n## Acceptance\n\n- In CLI e2e tests compare the sole stdout document to receipt.json for success, no change and nonzero exit with a replayable patch. Confirm an unavailable collector changes neither outcome nor evidence.\n- Reject dirty input without allocating a run, duplicate attempts, host hooks, interactive modes and checks at this stage.\n- Kill during setup and resolve the UUID to a run ID. Inject a write failure and require a nonzero exit with an actionable locator. Verify legacy stdout is unchanged."
+    },
+    {
+      "key": "f06",
+      "title": "Guard promotion and compare recovery against the wrapper",
+      "spec_ref": "specs/v0.2.0.md#receipt-and-handoff",
+      "priority": "high",
+      "dependencies": ["f05"],
+      "body": "## Description\n\nF06. In internal/promote.Run and evidence validation, require a matching receipt and replayed tree for marked runs. Keep export independent of promotion and preserve existing cleanup guards.\n\n## Acceptance\n\n- Verify missing or inconsistent receipts, unresolved cleanup and wrong trees create no branch. Legacy promotion fixtures still succeed.\n- Remove the workspace and reconstruct the failed agent's exact patch without promoting. Compare F01 cases under the frozen conditions.\n- End stage 1 at ten engineering days. Record the concrete improvement that warrants F07 or stop. Completing this comparison alone does not authorize stage 2."
+    },
+    {
+      "key": "f07",
+      "title": "Prove writers stop between commands in the same sandbox",
+      "spec_ref": "specs/v0.2.0.md#guarded-execution",
+      "priority": "high",
+      "dependencies": ["f06"],
+      "body": "## Description\n\nF07. Only after a positive F06 decision, spend at most two days investigating internal/adapter/factory.go, internal/container/process.go and runner supervision. The current agent is the container command. Prove that the environment can survive the workload.\n\n## Acceptance\n\n- In a Docker fixture retain an environment marker while stopping the agent and its descendants. Repeat after a check and on cancellation. Observe a background writer long enough to distinguish a stopped workload from a returned parent.\n- Record supported, unsafe or inconclusive and the evidence. Only supported permits F08. Otherwise stop and propose an alternative. Never substitute host execution or an unreported fresh sandbox."
+    },
+    {
+      "key": "f08",
+      "title": "Resolve factory policy from trusted operator inputs",
+      "spec_ref": "specs/v0.2.0.md#decision-boundaries",
+      "priority": "high",
+      "dependencies": ["f07"],
+      "body": "## Description\n\nF08. After F07 demonstrates safe reuse, resolve requested and effective policy in internal/run/config.go, adapter runtime selection and allowlist selection. Keep authority outside the checkout. Use explicit options rather than a new policy language.\n\n## Acceptance\n\n- Table-test repository overrides, incompatible flags, mutable strict images, unavailable tool versions and auto-update conflicts. Reject unsupported strict configurations before launch.\n- Verify the actual runtime digest, identified tools and update state in a Docker fixture. In ordinary mode identify unavailable versions and mutable inputs explicitly. Never promise deterministic model output."
+    },
+    {
+      "key": "f09",
+      "title": "Enforce credential and network limits before starting a workload",
+      "spec_ref": "specs/v0.2.0.md#guarded-execution",
+      "priority": "high",
+      "dependencies": ["f08"],
+      "body": "## Description\n\nF09. Apply F08 policy through internal/authmount, internal/container/mount.go and proxy provisioning. Treat read-only credentials as readable. Require explicit exposure approval and prefer scoped credentials.\n\n## Acceptance\n\n- Inspect actual Docker privileges, mounts and restricted connectivity with synthetic credentials. Deny writable evidence, host home and host Docker socket access. Verify no sentinel reaches the receipt.\n- Refuse unauthorized network expansion, forbidden raw credentials, broker-only requirements and stricter check exposure than the shared environment provides. Verify the workload never starts on refusal."
+    },
+    {
+      "key": "f10",
+      "title": "Supervise factory workloads under one execution deadline",
+      "spec_ref": "specs/v0.2.0.md#guarded-execution",
+      "priority": "high",
+      "dependencies": ["f09"],
+      "body": "## Description\n\nF10. Implement the proven F07 lifecycle in Docker and internal/runner. Share a wall-clock budget across setup, agent and subsequent workloads. Use F04's separate finalization deadline.\n\n## Acceptance\n\n- Repeat the retained marker and background writer tests after each workload, including interruption. Confirm setup time reduces the remaining budget.\n- Cancellation, expiry or uncertain termination prevents launching another command. Unknown termination prevents stable capture. Inspect cleanup and outstanding resources after each failure."
+    },
+    {
+      "key": "f11",
+      "title": "Bind each sandbox check to the tree it actually tested",
+      "spec_ref": "specs/v0.2.0.md#observed-checks",
+      "priority": "high",
+      "dependencies": ["f10"],
+      "body": "## Description\n\nF11. Add repeated --check JSON argv values to the factory CLI and runner. Keep internal/runner/hooks.go host-only. Record ordered command identities, timing, output references, outcomes and tree identities separately from the exported patch.\n\n## Acceptance\n\n- Run checks on a stable patch after agent failure. Continue after an individual check fails while safe. No check clears the agent failure.\n- Have a formatter change A to B and fail, then pass tests on B. Require a nonzero outcome, evidence linking tests to B and export of A only. Promotion must never substitute B.\n- Verify skips for no candidate, cancellation, exhaustion and uncertain safety. Never dispatch a check to the host."
+    },
+    {
+      "key": "f12",
+      "title": "Verify the complete containment and recovery profile",
+      "spec_ref": "specs/v0.2.0.md#comparative-trial",
+      "priority": "high",
+      "dependencies": ["f11"],
+      "body": "## Description\n\nF12. Exercise F03–F11 together in the CLI e2e suite before any real work. Record the exact allowed profile and unsupported combinations for F13 and F15.\n\n## Acceptance\n\n- Verify network and credential refusal, safe Git replay, halted descendants, check drift, cancellation, cleanup failures and recovery after losing the runner during setup.\n- Inspect actual evidence and resource state. Any forbidden host action, leaked sentinel, wrong tree, false success or unproven mandatory control blocks the adapter trial."
+    },
+    {
+      "key": "f13",
+      "title": "Connect the Taskrail loop through a disposable external adapter",
+      "spec_ref": "specs/v0.2.0.md#comparative-trial",
+      "priority": "medium",
+      "dependencies": ["f12"],
+      "body": "## Description\n\nF13. Require a passing F12 profile. Pin a loop-capable Taskrail revision in a disposable adapter outside Tessariq. The planning CLI pinned here is not the trial worker. Make no upstream changes.\n\n## Acceptance\n\n- Demonstrate a frozen Markdown task, isolated clone, exact base and tree, delivered commit and coordinator-owned check with a controlled fixture.\n- On failure expose the patch and phase outcomes without accepting the task or advancing its lifecycle. Stop on prompt mismatch or a need to fake transitions. No remote writes."
+    },
+    {
+      "key": "f14",
+      "title": "Demonstrate a recoverable handoff to the factory operator",
+      "spec_ref": "specs/v0.2.0.md#comparative-trial",
+      "priority": "medium",
+      "dependencies": ["f13"],
+      "body": "## Description\n\nF14. Use the F13 adapter on one explicitly permitted task in a disposable clone. Require operator-approved access and the F12 controls. Without permission or credentials report not evaluated.\n\n## Acceptance\n\n- Observe one successful handoff and a failed attempt with a recoverable patch. Check the source is unchanged and no remote write occurred. Only the coordinator may accept work.\n- End stage 2 at ten engineering days. Stop before F15 on missing evidence, failed containment or an unusable handoff."
+    },
+    {
+      "key": "f15",
+      "title": "Compare matched factory tasks and decide whether to continue",
+      "spec_ref": "specs/v0.2.0.md#comparative-trial",
+      "priority": "medium",
+      "dependencies": ["f14"],
+      "body": "## Description\n\nF15. After a successful F14 handoff, match F01 controls to F12 before freezing the comparison. Block real trials without equivalent controls. Preserve controlled results.\n\n## Acceptance\n\n- Exercise the full scripted failure matrix in the spec. Alternate the two paths on three permitted tasks. Try a second agent on one task for research only. Preserve raw counts and diagnosis times.\n- Reject false success, wrong trees or control violations. Prefer fewer unresolved outcomes, then repeated intervention savings on two tasks without a reliability regression. Otherwise prefer the wrapper. Separate research value and maintenance cost.\n- Record continue, prefer wrapper, blocked or inconclusive. Only a demonstrated win permits F16."
+    },
+    {
+      "key": "f16",
+      "title": "Reconcile factory documentation with the verified CLI",
+      "spec_ref": "specs/v0.2.0.md#release-and-deferred-scope",
+      "priority": "medium",
+      "dependencies": ["f15", "T-105", "T-125-structured-logging-decision"],
+      "body": "## Description\n\nF16. Require an F15 win. Reconcile README, AGENTS.md, CLAUDE.md, architecture, command and runtime docs, workflow, changelog and release checklist with observed behavior. Keep future designs discoverable without promising them as shipped.\n\n## Acceptance\n\n- Run examples against the built CLI. Check supported profiles, unavailable controls, host exports, partial recovery, migration and rollback. Cross-check against T-105 and T-125.\n- Preserve the trusted local workflow. Never downgrade unattended policy. Remove stale claims without editing vendored skills."
+    },
+    {
+      "key": "f17",
+      "title": "Audit pilot acceptance and record a release decision",
+      "spec_ref": "specs/v0.2.0.md#release-and-deferred-scope",
+      "priority": "medium",
+      "dependencies": ["f16"],
+      "body": "## Description\n\nF17. Audit the whole contract against observed results. Require T-106 if image tags change. Stop at the stage 3 ten-day cap. No publishing, tagging or automatic release.\n\n## Acceptance\n\n- Repeat formatting, vet, unit, integration, e2e, license, CLI smoke, Taskrail validation, skill parity and spec coverage gates. Replay legacy and new evidence.\n- Compare every top-level document with the actual release and block on drift. Record manual release checklist results, missing sign-offs, rollback readiness and go or no-go. Task counts alone cannot establish acceptance."
+    }
+  ]
+}
